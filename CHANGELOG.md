@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-08
+
+### Changed
+- The Discord post for a location change now just says where the event is: `📍 New location: <place>`. It no longer shows the old location next to it, which read as confusing. Title and date/time changes still show old → new.
+
 ## [2.0.4] - 2026-11-17
 
 ### Added

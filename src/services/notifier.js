@@ -80,6 +80,8 @@ async function notifyEventUpdate(client, guildId, event, diffs) {
   if (!channel) return;
 
   const changeLines = diffs.map((d) => {
+    // A move only needs the new place; showing the old one next to it just confuses.
+    if (d.field === 'location') return `📍 **New location:** ${d.new}`;
     const label = d.field === 'date_time' ? 'Date/Time' : d.field.charAt(0).toUpperCase() + d.field.slice(1);
     return `**${label}:** ${d.old || 'N/A'} → ${d.new}`;
   });

@@ -63,7 +63,7 @@ test('a location change is posted as an update', async () => {
   await poll();
   const out = take();
   assert.deepEqual(titles(out), ['send#events:Event Updated: Pickup 2']);
-  assert.match(out[0].embeds[0].description, /New Field/);
+  assert.equal(out[0].embeds[0].description, '📍 **New location:** New Field — 2 Park Rd', 'only the new location, no old one');
 });
 
 test('waitlist promotion is called out, and filling up posts one "full" alert', async () => {

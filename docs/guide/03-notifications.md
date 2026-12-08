@@ -19,7 +19,7 @@ Only the next upcoming event is quick-polled. Events further out get their RSVPs
 
 ## Events channel
 
-- **Event Updated**: the title, date/time or location changed. Shows old → new.
+- **Event Updated**: the title, date/time or location changed. A location change shows just the new place (`📍 New location: …`); title and date/time changes show old → new.
 - **Event Cancelled**: posted **only when Meetup itself marks the event cancelled.** An event that disappears from the listing is looked up directly first: if it still exists (for example it moved outside the tracked window) it's kept; if it was deleted outright it's hidden quietly with no post.
 - New events are **not** announced.
 
