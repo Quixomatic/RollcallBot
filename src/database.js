@@ -464,4 +464,34 @@ const queries = {
   `),
 };
 
-module.exports = { getDb, queries };
+/**
+ * Meetup replaced an event's ID (a series occurrence got its numeric ID).
+ * Move everything stored under the old ID to the new one. If the event is
+ * already stored under the new ID too, that copy wins and the old one is
+ * merged into it: reminders and comments already sent stay marked as sent.
+ */
+function renameEvent(oldId, newId, newUrl) {
+  const d = getDb();
+  const run = (sql, ...args) => d.prepare(sql).run(...args);
+  d.exec('BEGIN');
+  try {
+    run('UPDATE OR IGNORE events SET event_id = ?, url = ? WHERE event_id = ?', newId, newUrl, oldId);
+    // RSVPs are one snapshot, so never mix two: keep the new ID's if it has any.
+    const hasRsvps = d.prepare('SELECT 1 FROM rsvps WHERE event_id = ? LIMIT 1').get(newId);
+    if (!hasRsvps) run('UPDATE OR IGNORE rsvps SET event_id = ? WHERE event_id = ?', newId, oldId);
+    for (const table of ['comments', 'rsvp_messages', 'sent_reminders']) {
+      run(`UPDATE OR IGNORE ${table} SET event_id = ? WHERE event_id = ?`, newId, oldId);
+    }
+    // Whatever is left collided with a row already stored under the new ID.
+    for (const table of ['events', 'rsvps', 'comments', 'rsvp_messages', 'sent_reminders']) {
+      run(`DELETE FROM ${table} WHERE event_id = ?`, oldId);
+    }
+    d.exec('COMMIT');
+  } catch (err) {
+    d.exec('ROLLBACK');
+    throw err;
+  }
+  console.log(`[database] Event ${oldId} is now ${newId} on Meetup — stored data moved`);
+}
+
+module.exports = { getDb, queries, renameEvent };

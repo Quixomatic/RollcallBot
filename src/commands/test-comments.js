@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { getBackend } = require('../services/backend');
+const { parseEventId } = require('../utils/event-id');
 const notifier = require('../services/notifier');
 
 module.exports = {
@@ -24,7 +25,7 @@ module.exports = {
       const comments = await backend.getComments(eventUrl);
 
       const event = {
-        event_id: eventUrl.match(/events\/(\d+)/)?.[1] || 'test',
+        event_id: parseEventId(eventUrl) || 'test',
         title: details.title || 'Test Event',
         url: eventUrl,
         date_time: details.date_time,

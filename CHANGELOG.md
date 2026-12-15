@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.6] - 2026-12-15
+
+### Fixed
+- **Recurring events could stop the next event from being checked automatically.** Meetup gives far-out occurrences of a series an ID made of letters (`rfbccvyjcqbtb`) and swaps it for a numeric one closer to the date. Rollcall only understood numeric IDs, so those events failed with "Not a Meetup event URL", and once the ID changed the event was stored twice: the stale copy could sit first in line and block automatic RSVP and comment checks for the real one. Both kinds of ID now work, and when an ID changes the stored event, RSVPs, comments and sent reminders move with it. Existing duplicates are merged on the first poll after updating.
+- With the browser backend, far-out recurring events are no longer reported as cancelled just because that scraper can't see them.
+
+### Changed
+- The API health check now tests that every listed event can be looked up, which would have caught this.
+
 ## [2.0.5] - 2026-12-08
 
 ### Changed

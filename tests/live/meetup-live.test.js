@@ -17,10 +17,10 @@ test('Meetup API health checks all pass', { skip: !LIVE && 'set LIVE=1 to run' }
 
 test('events, RSVPs and comments come back in the expected shapes', { skip: !LIVE && 'set LIVE=1 to run' }, async () => {
   const api = require('../../src/services/meetup-api');
-  const events = await api.fetchEvents(GROUP_URL, 'live', { horizonDays: 14 });
+  const events = await api.fetchEvents(GROUP_URL, 'live', { horizonDays: 45 });
   assert.ok(events.length > 0, 'the group has upcoming events');
   for (const e of events) {
-    assert.match(e.event_id, /^\d+$/);
+    assert.equal(api.eventIdFromUrl(e.url), e.event_id, 'every event can be looked up');
     assert.match(e.date_time, /^\d{4}-\d{2}-\d{2}T/);
     assert.ok(['ACTIVE', 'CANCELLED'].includes(e.status), `status ${e.status}`);
   }

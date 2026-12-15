@@ -1,5 +1,6 @@
 const { getPage, saveSession } = require('./scraper');
 const { queries } = require('../database');
+const { isSeriesId } = require('../utils/event-id');
 const { waitForEventsPage, getEventLinks, extractEventDetails, dismissMeetupPlusPopup } = require('../utils/selectors');
 
 /**
@@ -143,6 +144,9 @@ function detectEventChanges(scrapedEvents, guildId, { inferCancellations = true 
         // Event already started/passed — just clean it up silently
         continue;
       }
+      // This scraper never lists far-out series occurrences, so one being
+      // absent says nothing about whether it was cancelled.
+      if (isSeriesId(stored.event_id)) continue;
       changes.cancelledEvents.push(stored);
       queries.cancelEvent().run(stored.event_id);
     }

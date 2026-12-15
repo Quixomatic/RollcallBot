@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const client = require('./client');
 const Q = require('./queries');
+const { parseEventId } = require('../../utils/event-id');
 
 const PAGE_SIZE = 100;
 
@@ -31,7 +32,7 @@ const RSVP_TABS = [
 ];
 
 function eventIdFromUrl(eventUrl) {
-  const id = eventUrl.match(/events\/(\d+)/)?.[1];
+  const id = parseEventId(eventUrl);
   if (!id) throw new Error(`Not a Meetup event URL: ${eventUrl}`);
   return id;
 }

@@ -1,4 +1,4 @@
-const { queries } = require('../database');
+const { queries, renameEvent } = require('../database');
 const { getBackend } = require('./backend');
 const { detectEventChanges } = require('./meetup-events');
 const { detectRsvpChanges } = require('./meetup-rsvps');
@@ -102,6 +102,12 @@ async function pollEvent(client, guildId, settings, nextEvent) {
     try {
       console.log(`[poller] Checking event details for "${nextEvent.title}"...`);
       const details = await backend.getEventDetails(nextEvent.url);
+
+      if (details.event_id && details.event_id !== nextEvent.event_id) {
+        renameEvent(nextEvent.event_id, details.event_id, details.url);
+        Object.assign(nextEvent, queries.getEventForGuild().get(details.event_id, guildId));
+        summary.eventId = details.event_id;
+      }
 
       if (details.status === 'CANCELLED') {
         console.log(`[poller] Event "${nextEvent.title}" was cancelled on Meetup`);
@@ -296,6 +302,11 @@ async function fullPollGuild(client, guildId, settings) {
         try {
           const details = await backend.getEventDetails(stored.url);
           console.log(`[poller] "${stored.title}" not in listing; Meetup reports status ${details.status}`);
+          if (details.event_id && details.event_id !== stored.event_id) {
+            renameEvent(stored.event_id, details.event_id, details.url);
+            if (listedIds.has(details.event_id)) continue; // already in the listing under its new ID
+            listedIds.add(details.event_id);
+          }
           scrapedEvents.push({ ...stored, ...details, guild_id: guildId, waitlist_count: stored.waitlist_count });
         } catch (err) {
           if (/^Event not found/.test(err.message)) {

@@ -141,7 +141,7 @@ commands, and to check any event that drops out of the listing (see [Cancellatio
 
 | Field | Rollcall field | Notes |
 |---|---|---|
-| `id` | `event_id` | |
+| `id` | `event_id` | Digits, or a series ID for far-out recurring events. **Can change**, see [Event IDs](#event-ids) |
 | `title` | `title` | |
 | `eventUrl` | `url` | |
 | `description` | `description` | Markdown-ish plain text |
@@ -222,6 +222,21 @@ the input shapes come from how meetup.com's bundles call them:
   both deleted.
 - The dashboard only deletes comments whose author is the bot account (checked against Meetup
   first), even though an organizer account could delete members' comments.
+
+## Event IDs
+
+Not all event IDs are numbers. Seen 2026-12-15:
+
+- An occurrence of a recurring event that is still far out (about 3+ weeks) has a **series ID** such as
+  `wclkcvykccbhb`, in both `id` and `eventUrl`. Every query accepts it.
+- Closer to the date Meetup gives that occurrence a **numeric ID** (`rfbccvyjcqbtb` became `317586471`).
+  The listing then returns only the numeric one. Looking up the series ID still works, but returns
+  the event under its numeric `id`.
+
+`src/utils/event-id.js` reads both kinds from a URL. When a lookup returns a different `id` than
+the one stored, `renameEvent` in `src/database.js` moves the stored event, RSVPs, comments and sent
+reminders to the new ID, merging if both are stored. `api-check` verifies that every listed event's
+ID can be read from its URL.
 
 ## Cancellations
 

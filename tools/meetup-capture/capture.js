@@ -21,7 +21,8 @@ const sel = require(path.join(ROOT, 'src', 'utils', 'selectors'));
 
 const STATE = process.env.MEETUP_STATE_FILE || path.join(ROOT, 'data', 'browser-state', 'state.json');
 const target = process.argv[2] || 'https://www.meetup.com/reston-pickup-soccer-rps/';
-const SINGLE_EVENT = /\/events\/\d+/.test(target) ? target : null;
+const { parseEventId } = require(path.join(ROOT, 'src', 'utils', 'event-id'));
+const SINGLE_EVENT = parseEventId(target) ? target : null;
 const GROUP_URL = (SINGLE_EVENT ? target.replace(/\/events\/.*/, '') : target).replace(/\/$/, '');
 const MAX_EVENTS = parseInt(process.argv[3] || '2', 10);
 const OUT = path.join(ROOT, 'data', 'capture', new Date().toISOString().replace(/[:.]/g, '-'));
@@ -82,7 +83,7 @@ async function run() {
     }
 
     for (const link of links.slice(0, MAX_EVENTS)) {
-      const id = link.href.match(/events\/(\d+)/)[1];
+      const id = parseEventId(link.href);
 
       setPhase(`event-detail:${id}`);
       await page.goto(link.href, { waitUntil: 'domcontentloaded' });

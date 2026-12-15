@@ -7,6 +7,7 @@
 const api = require('./meetup-api');
 const client = require('./meetup-api/client');
 const Q = require('./meetup-api/queries');
+const { parseEventId } = require('../utils/event-id');
 
 // Enum values Rollcall understands. Anything else is reported as drift.
 const KNOWN_EVENT_STATUS = ['ACTIVE', 'CANCELLED', 'PAST', 'DRAFT', 'AUTOSCHED', 'PROPOSED', 'CANCELLED_PERM'];
@@ -86,7 +87,10 @@ async function runHealthChecks({ groupUrl = null, eventUrl = null, refresh = fal
       if (!requirePaths('groupByUrlname', data, ['groupByUrlname.id', 'groupByUrlname.events.edges', 'groupByUrlname.events.pageInfo'])) return;
       const nodes = data.groupByUrlname.events.edges.map((e) => e.node);
       ok(`${nodes.length} event(s) in the next 30 days for ${urlname}`);
-      for (const n of nodes) requirePaths(`event ${n.id}`, n, ['id', 'title', 'eventUrl', 'dateTime', 'status', 'going.totalCount']);
+      for (const n of nodes) {
+        if (!requirePaths(`event ${n.id}`, n, ['id', 'title', 'eventUrl', 'dateTime', 'status', 'going.totalCount'])) continue;
+        if (parseEventId(n.eventUrl) !== n.id) fail(`event ${n.id}: can't read its ID from eventUrl ${n.eventUrl} — it could not be polled`);
+      }
       const noVenue = nodes.filter((n) => !n.venue);
       if (noVenue.length) warn(`${noVenue.length} event(s) without a venue (online/TBD) — location will be empty`);
       const statuses = [...new Set(nodes.map((n) => n.status))];

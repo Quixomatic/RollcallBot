@@ -76,7 +76,8 @@ function comment(author, text, { id, likes = 0, pinned = false, created = inHour
  *   { self, sessionDead, events: [...], rsvps: {eventId: [...]}, comments: {eventId: [...]}, unlisted: Set }
  */
 function fakeBackend(world) {
-  const idOf = (url) => url.match(/events\/(\d+)/)[1];
+  // world.aliases maps a series ID to the numeric ID it became, as Meetup does.
+  const idOf = (url) => { const id = url.match(/events\/(\w+)/)[1]; return world.aliases?.[id] || id; };
   return {
     name: 'graphql',
     canLookupEvents: true,
